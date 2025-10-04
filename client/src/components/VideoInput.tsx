@@ -3,9 +3,17 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Youtube, X, Loader2 } from "lucide-react";
+import { apiRequest } from "@/lib/queryClient";
 
 interface VideoInputProps {
-  onVideoLoad?: (url: string) => void;
+  onVideoLoad?: (data: {
+    id: string;
+    videoId: string;
+    title: string;
+    thumbnail: string;
+    captions: any[];
+    url: string;
+  }) => void;
 }
 
 export function VideoInput({ onVideoLoad }: VideoInputProps) {
@@ -37,10 +45,16 @@ export function VideoInput({ onVideoLoad }: VideoInputProps) {
 
     setIsLoading(true);
     
-    setTimeout(() => {
+    try {
+      const res = await apiRequest('POST', '/api/video/info', { url });
+      const data = await res.json();
+      
+      onVideoLoad?.({ ...data, url });
+    } catch (err: any) {
+      setError(err.message || "Failed to fetch video. Please try again.");
+    } finally {
       setIsLoading(false);
-      onVideoLoad?.(url);
-    }, 1500);
+    }
   };
 
   const handleClear = () => {

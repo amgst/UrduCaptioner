@@ -7,7 +7,8 @@ import { DownloadSection } from "@/components/DownloadSection";
 import type { CaptionStyle } from "@shared/types";
 
 export default function Home() {
-  const [videoUrl, setVideoUrl] = useState("");
+  const [videoData, setVideoData] = useState<any>(null);
+  const [urduCaptions, setUrduCaptions] = useState<any[]>([]);
   const [captionStyle, setCaptionStyle] = useState<CaptionStyle>({
     fontSize: 32,
     position: { vertical: "bottom", horizontal: "center" },
@@ -16,7 +17,9 @@ export default function Home() {
     backgroundOpacity: 60,
   });
 
-  const sampleCaption = "یہ ایک نمونہ اردو کیپشن ہے جو ویڈیو پر دکھایا جائے گا";
+  const currentCaption = urduCaptions.length > 0 
+    ? urduCaptions[0]?.text 
+    : videoData?.captions?.[0]?.text || "";
 
   return (
     <div className="min-h-screen bg-background">
@@ -30,28 +33,33 @@ export default function Home() {
             </p>
           </div>
 
-          {!videoUrl && (
+          {!videoData && (
             <div className="max-w-3xl mx-auto">
-              <VideoInput onVideoLoad={setVideoUrl} />
+              <VideoInput onVideoLoad={setVideoData} />
             </div>
           )}
 
-          {videoUrl && (
+          {videoData && (
             <div className="grid lg:grid-cols-3 gap-6">
               <div className="lg:col-span-2 space-y-6">
                 <VideoPlayer
-                  videoUrl={videoUrl}
-                  caption={sampleCaption}
+                  videoUrl={videoData.url}
+                  caption={currentCaption}
                   captionStyle={captionStyle}
                 />
                 
                 <div className="flex items-center justify-between p-4 rounded-lg border bg-card">
                   <div>
-                    <p className="text-sm font-medium">Current Video</p>
-                    <p className="text-xs text-muted-foreground truncate max-w-md">{videoUrl}</p>
+                    <p className="text-sm font-medium">{videoData.title}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {videoData.captions?.length || 0} captions available
+                    </p>
                   </div>
                   <button
-                    onClick={() => setVideoUrl("")}
+                    onClick={() => {
+                      setVideoData(null);
+                      setUrduCaptions([]);
+                    }}
                     className="text-sm text-primary hover:underline"
                     data-testid="button-change-video"
                   >
@@ -66,16 +74,18 @@ export default function Home() {
                   onChange={setCaptionStyle}
                 />
                 <DownloadSection
-                  videoTitle="youtube_video"
-                  onDownload={(quality, filename) => {
-                    console.log('Download started:', { quality, filename, style: captionStyle });
-                  }}
+                  videoTitle={videoData.title?.replace(/[^a-zA-Z0-9]/g, '_') || 'video'}
+                  jobId={videoData.id}
+                  videoUrl={videoData.url}
+                  captionStyle={captionStyle}
+                  urduCaptions={urduCaptions.length > 0 ? urduCaptions : videoData.captions}
+                  onTranslate={setUrduCaptions}
                 />
               </div>
             </div>
           )}
 
-          {!videoUrl && (
+          {!videoData && (
             <div className="max-w-4xl mx-auto mt-16">
               <div className="grid md:grid-cols-3 gap-6">
                 <div className="text-center space-y-2">

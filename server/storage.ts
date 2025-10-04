@@ -43,6 +43,7 @@ export class MemStorage implements IStorage {
     const job: VideoJob = {
       ...insertJob,
       id,
+      title: insertJob.title || null,
       captions: null,
       urduCaptions: null,
       status: "pending",
